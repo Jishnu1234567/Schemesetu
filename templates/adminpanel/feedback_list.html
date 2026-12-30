@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Feedback &amp; Enquiries{% endblock %}
+{% block content %}
+<h3 class="mb-3">Citizen Feedback &amp; Enquiries</h3>
+<div class="mb-3">
+  <a class="btn btn-sm {% if not selected_status %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="{% url 'adminpanel:feedback' %}">All</a>
+  <a class="btn btn-sm {% if selected_status == 'OPEN' %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="?status=OPEN">Open</a>
+  <a class="btn btn-sm {% if selected_status == 'IN_REVIEW' %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="?status=IN_REVIEW">In review</a>
+  <a class="btn btn-sm {% if selected_status == 'RESOLVED' %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="?status=RESOLVED">Resolved</a>
+</div>
+{% if items %}
+  {% for item in items %}
+    <div class="card p-3 mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div><span class="badge bg-light text-teal me-2">{{ item.get_type_display }}</span>
+          <strong>{{ item.subject }}</strong>
+          <div class="small text-muted">{{ item.citizen.username }} &middot; {{ item.created_at|date:"d M Y H:i" }}</div>
+        </div>
+        <span class="badge {% if item.status == 'RESOLVED' %}bg-success{% elif item.status == 'IN_REVIEW' %}bg-info{% else %}bg-secondary{% endif %}">{{ item.get_status_display }}</span>
+      </div>
+      <p class="small mt-2 mb-2" style="white-space: pre-line">{{ item.message }}</p>
+      {% if item.admin_reply %}<div class="alert alert-light border small mb-2"><strong>Reply:</strong> {{ item.admin_reply|linebreaksbr }}</div>{% endif %}
+      <a href="{% url 'adminpanel:feedback_reply' item.pk %}" class="btn btn-sm btn-outline-teal">Respond / Update Status</a>
+    </div>
+  {% endfor %}
+{% else %}<div class="alert alert-info">No feedback or enquiries found.</div>{% endif %}
+{% endblock %}

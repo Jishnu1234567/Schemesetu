@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<h3 class="mb-3">Manage Users</h3>
+<div class="mb-3">
+  <a class="btn btn-sm {% if not selected_role %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="{% url 'adminpanel:users' %}">All</a>
+  <a class="btn btn-sm {% if selected_role == 'CITIZEN' %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="?role=CITIZEN">Citizens</a>
+  <a class="btn btn-sm {% if selected_role == 'OFFICER' %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="?role=OFFICER">Officers</a>
+  <a class="btn btn-sm {% if selected_role == 'ADMIN' %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="?role=ADMIN">Administrators</a>
+</div>
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th></th></tr></thead>
+  <tbody>{% for u in users %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td>{{ u.get_full_name|default:"—" }}</td>
+      <td class="small">{{ u.email|default:"—" }}</td>
+      <td>{{ u.role_label }}</td>
+      <td>{% if u.is_active %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+      <td><a href="{% url 'adminpanel:user_edit' u.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a></td>
+    </tr>
+  {% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

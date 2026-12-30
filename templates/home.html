@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<div class="hero mb-4">
+  <h1 class="display-6 fw-bold">Find the welfare schemes meant for you</h1>
+  <p class="lead mb-4">
+    SchemeSetu brings government welfare scheme information from across Kerala together in one place —
+    search by category, department or district, check your eligibility, know the documents you need,
+    and reach the official application website.
+  </p>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'schemes:list' %}" class="btn btn-light btn-lg fw-semibold">Explore Schemes</a>
+    {% if user.is_authenticated and user.role == 'CITIZEN' %}
+      <a href="{% url 'schemes:eligibility' %}" class="btn btn-outline-light btn-lg">Check My Eligibility</a>
+    {% elif not user.is_authenticated %}
+      <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg">Register as Citizen</a>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" action="{% url 'schemes:list' %}" class="card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-9">
+      <input type="text" name="q" class="form-control" placeholder="Search by scheme name, benefit or keyword (e.g. pension, scholarship, housing)">
+    </div>
+    <div class="col-md-3 d-grid"><button class="btn btn-teal" type="submit">Search Schemes</button></div>
+  </div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card stat-card p-3"><div class="small text-muted">Published Schemes</div><div class="h3 mb-0">{{ published_count }}</div></div></div>
+  <div class="col-md-4"><div class="card stat-card p-3"><div class="small text-muted">Departments</div><div class="h3 mb-0">{{ department_count }}</div></div></div>
+  <div class="col-md-4"><div class="card stat-card p-3"><div class="small text-muted">Districts Covered</div><div class="h3 mb-0">{{ district_count }} / 14</div></div></div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Recently Published Schemes</h4>
+  <a href="{% url 'schemes:list' %}">View all &rarr;</a>
+</div>
+{% if featured_schemes %}
+<div class="row g-3">
+  {% for scheme in featured_schemes %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 p-3">
+        <span class="badge bg-light text-teal mb-2">{{ scheme.category.name }}</span>
+        <h6 class="fw-bold"><a href="{{ scheme.get_absolute_url }}">{{ scheme.title }}</a></h6>
+        <p class="small text-muted mb-1">{{ scheme.department.name }} &middot; {{ scheme.district_applicability }}</p>
+        <p class="small mb-3">{{ scheme.short_description|default:scheme.benefits|truncatewords:22 }}</p>
+        <a href="{{ scheme.get_absolute_url }}" class="small fw-semibold mt-auto">View details &rarr;</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No schemes are published yet. Department officers can submit schemes for administrator approval.</div>
+{% endif %}
+
+{% if categories %}
+<div class="mt-5">
+  <h4 class="mb-3">Browse by Category</h4>
+  <div class="d-flex flex-wrap gap-2">
+    {% for category in categories %}
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'schemes:list' %}?category={{ category.pk }}">{{ category.name }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="alert alert-secondary mt-5 mb-0 small">
+  <strong>Important:</strong> SchemeSetu provides scheme information and guidance only.
+  Applications are submitted on the respective official government websites, and eligibility
+  results are assessments based on the information you enter — not official department decisions.
+</div>
+{% endblock %}

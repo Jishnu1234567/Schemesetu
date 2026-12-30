@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-1">Administrator Dashboard</h3>
+<p class="text-muted small mb-4">Overall control of users, departments, scheme approvals and system activity.</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4"><div class="card stat-card p-3"><div class="small text-muted">Pending Approvals</div><div class="h3 mb-0">{{ pending_count }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="card stat-card p-3"><div class="small text-muted">Published Schemes</div><div class="h3 mb-0">{{ published_count }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="card stat-card p-3"><div class="small text-muted">Open Feedback / Enquiries</div><div class="h3 mb-0">{{ open_feedback_count }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="card stat-card p-3"><div class="small text-muted">Citizens</div><div class="h3 mb-0">{{ citizen_count }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="card stat-card p-3"><div class="small text-muted">Department Officers</div><div class="h3 mb-0">{{ officer_count }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="card stat-card p-3"><div class="small text-muted">Departments</div><div class="h3 mb-0">{{ department_count }}</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Submissions Awaiting Review</h5>
+        <a href="{% url 'adminpanel:submissions' %}" class="small">View all &rarr;</a>
+      </div>
+      {% if pending_submissions %}
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Scheme</th><th>Officer</th><th>Type</th><th></th></tr></thead>
+          <tbody>{% for s in pending_submissions %}
+            <tr><td>{{ s.proposed_data.title }}</td><td>{{ s.submitted_by.username }}</td>
+              <td>{{ s.get_change_type_display }}</td>
+              <td><a href="{% url 'adminpanel:submission_review' s.pk %}" class="btn btn-sm btn-teal">Review</a></td></tr>
+          {% endfor %}</tbody>
+        </table></div>
+      {% else %}<p class="small text-muted mb-0">No submissions pending review.</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Recent Activity</h5>
+        <a href="{% url 'adminpanel:activity' %}" class="small">Full log &rarr;</a>
+      </div>
+      {% if recent_activity %}
+        <ul class="list-unstyled small mb-0">
+          {% for log in recent_activity %}
+            <li class="mb-2 border-bottom pb-2">
+              <strong>{{ log.action }}</strong> {% if log.detail %}&mdash; {{ log.detail }}{% endif %}
+              <div class="text-muted">{{ log.actor|default:"System" }} &middot; {{ log.created_at|date:"d M Y H:i" }}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}<p class="small text-muted mb-0">No activity recorded yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

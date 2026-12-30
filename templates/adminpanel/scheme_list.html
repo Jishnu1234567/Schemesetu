@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Manage Schemes{% endblock %}
+{% block content %}
+<h3 class="mb-3">Manage Published Schemes</h3>
+<form method="get" class="card p-3 mb-3">
+  <div class="row g-2">
+    <div class="col-md-6"><input type="text" name="q" class="form-control" placeholder="Search scheme title" value="{{ q }}"></div>
+    <div class="col-md-4">
+      <select name="status" class="form-select"><option value="">All statuses</option>
+        <option value="PUBLISHED" {% if selected_status == 'PUBLISHED' %}selected{% endif %}>Published</option>
+        <option value="UNPUBLISHED" {% if selected_status == 'UNPUBLISHED' %}selected{% endif %}>Unpublished</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-teal">Filter</button></div>
+  </div>
+</form>
+{% if schemes %}
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Scheme</th><th>Department</th><th>Criteria</th><th>Documents</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>{% for s in schemes %}
+    <tr>
+      <td><a href="{{ s.get_absolute_url }}">{{ s.title }}</a></td>
+      <td class="small">{{ s.department.name }}</td>
+      <td>{{ s.criteria.count }}</td>
+      <td>{{ s.documents.count }}</td>
+      <td><span class="badge {% if s.status == 'PUBLISHED' %}bg-success{% else %}bg-secondary{% endif %}">{{ s.get_status_display }}</span></td>
+      <td class="small text-nowrap">
+        <a href="{% url 'adminpanel:scheme_edit' s.pk %}">Edit details / criteria</a> &middot;
+        <form method="post" action="{% url 'adminpanel:scheme_toggle' s.pk %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link btn-sm p-0">{% if s.status == 'PUBLISHED' %}Unpublish{% else %}Publish{% endif %}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% else %}<div class="alert alert-info">No schemes match the filter.</div>{% endif %}
+{% endblock %}

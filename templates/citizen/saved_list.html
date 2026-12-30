@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Saved Schemes{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Saved Schemes</h3>
+  <a href="{% url 'schemes:list' %}" class="btn btn-outline-teal btn-sm">Browse Schemes</a>
+</div>
+{% if saved_items %}
+<div class="row g-3">
+  {% for item in saved_items %}
+    <div class="col-md-6">
+      <div class="card p-3 h-100">
+        <span class="badge bg-light text-teal mb-2">{{ item.scheme.category.name }}</span>
+        <h6 class="fw-bold"><a href="{{ item.scheme.get_absolute_url }}">{{ item.scheme.title }}</a></h6>
+        <p class="small text-muted mb-2">{{ item.scheme.department.name }} &middot; {{ item.scheme.district_applicability }}</p>
+        <form method="post" action="{% url 'citizen:saved_toggle' item.scheme.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'citizen:saved' %}">
+          <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">You have not saved any schemes yet. Open a scheme and click "Save Scheme".</div>
+{% endif %}
+{% endblock %}

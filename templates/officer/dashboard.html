@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Officer Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div><h3 class="mb-0">Department Officer Dashboard</h3>
+    <p class="text-muted small mb-0">Submit new schemes and updates for administrator approval.</p></div>
+  <a href="{% url 'officer:submission_create' %}" class="btn btn-teal">+ Submit Scheme</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">My Submissions</div><div class="h3 mb-0">{{ total_submissions }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">Pending Review</div><div class="h3 mb-0">{{ pending_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">Approved</div><div class="h3 mb-0">{{ approved_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">Rejected</div><div class="h3 mb-0">{{ rejected_count }}</div></div></div>
+</div>
+<div class="card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Recent Submissions</h5>
+    <a href="{% url 'officer:submissions' %}" class="small">View all &rarr;</a>
+  </div>
+  {% if recent_submissions %}
+  <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+    <thead><tr><th>Scheme</th><th>Type</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+      {% for s in recent_submissions %}
+      <tr>
+        <td>{{ s.proposed_data.title }}</td>
+        <td>{{ s.get_change_type_display }}</td>
+        <td><span class="badge {% if s.status == 'APPROVED' %}bg-success{% elif s.status == 'REJECTED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ s.get_status_display }}</span></td>
+        <td class="small text-muted">{{ s.updated_at|date:"d M Y" }}</td>
+        <td><a href="{% url 'officer:submission_detail' s.pk %}" class="small">View</a>
+          {% if s.status == 'REJECTED' or s.status == 'PENDING' %}
+            &middot; <a href="{% url 'officer:submission_revise' s.pk %}" class="small">Edit / Resubmit</a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="text-muted small mb-0">You have not submitted any schemes yet.</p>{% endif %}
+</div>
+{% endblock %}

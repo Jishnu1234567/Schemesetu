@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Citizen Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-1">Welcome, {{ user.first_name|default:user.username }}!</h3>
+<p class="text-muted small mb-4">Discover schemes, check eligibility and stay organised.</p>
+
+{% if not profile_complete %}
+<div class="alert alert-warning small">
+  Your citizen profile is incomplete. Fill in age/date of birth, income, gender, category, occupation and district
+  for accurate eligibility assessment. <a href="{% url 'accounts:profile' %}">Complete profile &rarr;</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">May Be Eligible</div><div class="h3 mb-0">{{ matched_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">Saved Schemes</div><div class="h3 mb-0">{{ saved_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">Tracked Applications</div><div class="h3 mb-0">{{ application_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">Notifications</div><div class="h3 mb-0">{{ notification_count }}</div></div></div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="{% url 'schemes:list' %}" class="btn btn-teal btn-sm">Explore Schemes</a>
+  <a href="{% url 'schemes:eligibility' %}" class="btn btn-outline-teal btn-sm">Check Eligibility</a>
+  <a href="{% url 'citizen:application_create' %}" class="btn btn-outline-teal btn-sm">Record Application Progress</a>
+  <a href="{% url 'citizen:feedback_create' %}" class="btn btn-outline-teal btn-sm">Send Feedback / Enquiry</a>
+</div>
+
+<h5 class="mb-3">Schemes That May Suit You</h5>
+{% if top_matches %}
+  {% for item in top_matches %}
+    <div class="card p-3 mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <a href="{{ item.scheme.get_absolute_url }}" class="fw-semibold">{{ item.scheme.title }}</a>
+        <div class="small text-muted">{{ item.scheme.department.name }} &middot; {{ item.scheme.district_applicability }}</div>
+      </div>
+      <span class="badge badge-MATCHED">May be eligible</span>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-info small">Complete your profile and run the <a href="{% url 'schemes:eligibility' %}">eligibility check</a> to see matching schemes.</div>
+{% endif %}
+{% endblock %}

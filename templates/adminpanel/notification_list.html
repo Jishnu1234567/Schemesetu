@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Notifications</h3>
+  <a href="{% url 'adminpanel:notification_create' %}" class="btn btn-teal btn-sm">+ Post Notification</a>
+</div>
+{% if notifications %}
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Title</th><th>Audience</th><th>Created</th><th>Visible</th><th></th></tr></thead>
+  <tbody>{% for n in notifications %}
+    <tr>
+      <td><strong>{{ n.title }}</strong><div class="small text-muted">{{ n.message|truncatewords:18 }}</div></td>
+      <td class="small">{{ n.get_target_display }}{% if n.district %} ({{ n.district.name }}){% endif %}</td>
+      <td class="small text-muted">{{ n.created_at|date:"d M Y" }}</td>
+      <td>{% if n.is_active %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+      <td><form method="post" action="{% url 'adminpanel:notification_toggle' n.pk %}">{% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-secondary">{% if n.is_active %}Hide{% else %}Show{% endif %}</button>
+      </form></td>
+    </tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<div class="alert alert-info">No notifications posted yet.</div>{% endif %}
+{% endblock %}

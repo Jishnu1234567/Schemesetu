@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Feedback &amp; Enquiries{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">My Feedback &amp; Enquiries</h3>
+  <a href="{% url 'citizen:feedback_create' %}" class="btn btn-teal btn-sm">+ New Feedback / Enquiry</a>
+</div>
+{% if items %}
+  {% for item in items %}
+    <div class="card p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><span class="badge bg-light text-teal me-2">{{ item.get_type_display }}</span>
+          <strong>{{ item.subject }}</strong></div>
+        <span class="badge {% if item.status == 'RESOLVED' %}bg-success{% elif item.status == 'IN_REVIEW' %}bg-info{% else %}bg-secondary{% endif %}">{{ item.get_status_display }}</span>
+      </div>
+      <p class="small mt-2 mb-1" style="white-space: pre-line">{{ item.message }}</p>
+      <small class="text-muted">{{ item.created_at|date:"d M Y H:i" }}</small>
+      {% if item.admin_reply %}
+        <div class="alert alert-light border small mt-2 mb-0"><strong>Administrator reply:</strong> {{ item.admin_reply|linebreaksbr }}</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-info">You have not submitted any feedback or enquiries yet.</div>
+{% endif %}
+{% endblock %}

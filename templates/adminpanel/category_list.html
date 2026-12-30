@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Scheme Categories</h3>
+  <a href="{% url 'adminpanel:category_create' %}" class="btn btn-teal btn-sm">+ Add Category</a>
+</div>
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Name</th><th>Description</th><th></th></tr></thead>
+  <tbody>{% for c in categories %}
+    <tr><td class="fw-semibold">{{ c.name }}</td><td class="small">{{ c.description|default:"—" }}</td>
+      <td><a href="{% url 'adminpanel:category_edit' c.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a></td></tr>
+  {% empty %}<tr><td colspan="3" class="text-muted">No categories added yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

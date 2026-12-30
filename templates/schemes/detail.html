@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ scheme.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+  <li class="breadcrumb-item"><a href="{% url 'schemes:list' %}">Schemes</a></li>
+  <li class="breadcrumb-item active">{{ scheme.title }}</li>
+</ol></nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h3 class="mb-1">{{ scheme.title }}</h3>
+    <div class="d-flex flex-wrap gap-2 small text-muted">
+      <span class="badge bg-light text-teal">{{ scheme.category.name }}</span>
+      <span>{{ scheme.department.name }}</span>
+      <span>&middot;</span>
+      <span>Applicable: {{ scheme.district_applicability }}</span>
+    </div>
+  </div>
+  {% if user.is_authenticated and user.role == 'CITIZEN' %}
+    <form method="post" action="{% url 'citizen:saved_toggle' scheme.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="btn btn-sm {% if is_saved %}btn-outline-danger{% else %}btn-teal{% endif %}">
+        {% if is_saved %}Remove from Saved{% else %}Save Scheme{% endif %}
+      </button>
+    </form>
+  {% endif %}
+</div>
+
+{% if assessment %}
+<div class="alert alert-{% if assessment.status == 'MATCHED' %}success{% elif assessment.status == 'NEEDS_INFO' %}warning{% else %}secondary{% endif %}">
+  <strong>Your eligibility assessment: {{ assessment.label }}</strong>
+  <ul class="small mb-2 mt-2">
+    {% for detail in assessment.details %}
+      <li>{{ detail.text }}</li>
+    {% endfor %}
+  </ul>
+  <div class="small mb-0"><em>Assessment only; the concerned department makes the official decision.</em></div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card p-4 mb-3">
+      <h5 class="fw-bold">About the Scheme</h5>
+      <p class="mb-0">{{ scheme.short_description|default:"—" }}</p>
+    </div>
+    <div class="card p-4 mb-3">
+      <h5 class="fw-bold">Benefits</h5>
+      <p class="mb-0" style="white-space: pre-line">{{ scheme.benefits }}</p>
+    </div>
+    <div class="card p-4 mb-3">
+      <h5 class="fw-bold">Eligibility Conditions</h5>
+      <p style="white-space: pre-line">{{ scheme.eligibility_summary|default:"Refer to the official scheme guidelines." }}</p>
+      {% if scheme.criteria.all %}
+        <div class="small">
+          <strong>Criteria used for automatic assessment:</strong>
+          <ul class="mb-0">
+            {% for c in scheme.criteria.all %}<li>{{ c.label }} {{ c.operator }} {{ c.value }}{% if c.description %} — {{ c.description }}{% endif %}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+    <div class="card p-4">
+      <h5 class="fw-bold">Application Procedure</h5>
+      <p class="mb-0" style="white-space: pre-line">{{ scheme.application_procedure|default:"Please visit the official application website for the procedure." }}</p>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-4 mb-3">
+      <h6 class="fw-bold">Required Documents (Checklist)</h6>
+      {% if scheme.documents.all %}
+        <div class="form-check">
+          {% for doc in scheme.documents.all %}
+            <div class="mb-2">
+              <input class="form-check-input" type="checkbox" id="doc-{{ doc.pk }}">
+              <label class="form-check-label small" for="doc-{{ doc.pk }}">
+                {{ doc.name }}{% if doc.is_mandatory %} <span class="text-danger">*</span>{% endif %}
+                {% if doc.description %}<br><span class="text-muted">{{ doc.description }}</span>{% endif %}
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No document list has been added yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card p-4 mb-3 border-teal">
+      <h6 class="fw-bold">Official Application Link</h6>
+      {% if scheme.official_link %}
+        <a href="{{ scheme.official_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-teal w-100">
+          Open Official Website
+        </a>
+        <p class="small text-muted mt-2 mb-0">You will leave SchemeSetu and apply on the official government website. SchemeSetu does not submit applications for you.</p>
+      {% else %}
+        <p class="small text-muted mb-0">No official link added yet. Please contact the concerned department.</p>
+      {% endif %}
+    </div>
+
+    {% if user.is_authenticated and user.role == 'CITIZEN' %}
+    <div class="card p-4">
+      <h6 class="fw-bold">Track Your Application</h6>
+      <p class="small text-muted">After applying on the official website, you may record your reference number and progress here.</p>
+      <a href="{% url 'citizen:application_create' %}" class="btn btn-outline-teal btn-sm w-100">Record Application Progress</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

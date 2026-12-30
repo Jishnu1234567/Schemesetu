@@ -1,0 +1,21 @@
+:root {
+  --teal: #0f6b5c;
+  --teal-dark: #0a4f44;
+}
+.bg-teal { background-color: var(--teal) !important; }
+.btn-teal { background-color: var(--teal); color: #fff; border-color: var(--teal); }
+.btn-teal:hover { background-color: var(--teal-dark); color: #fff; }
+a { text-decoration: none; }
+.hero {
+  background: linear-gradient(120deg, #0a4f44, #158071);
+  color: #fff;
+  border-radius: 1rem;
+  padding: 3rem 2rem;
+}
+.hero a.btn { color: var(--teal); }
+.card { border-radius: .75rem; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.stat-card { border-left: 4px solid var(--teal); }
+.badge-MATCHED { background-color: #d1e7dd; color: #0f5132; }
+.badge-NEEDS_INFO { background-color: #fff3cd; color: #664d03; }
+.badge-NOT_MATCHED { background-color: #f8d7da; color: #842029; }
+.row-editor-row { border-bottom: 1px solid #eef1f4; padding-bottom: .75rem; margin-bottom: .75rem; }

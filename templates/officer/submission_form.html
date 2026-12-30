@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if submission %}Revise Submission{% else %}Submit Scheme{% endif %}{% endblock %}
+{% block content %}
+<h3 class="mb-1">{% if submission %}Revise &amp; Resubmit Scheme{% else %}Submit Scheme Information{% endif %}</h3>
+<p class="text-muted small mb-4">
+  Your submission will be stored with <strong>Pending Review</strong> status and will not be visible to citizens
+  until an administrator approves it.
+</p>
+{% if row_errors %}
+  <div class="alert alert-danger"><ul class="mb-0">{% for error in row_errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if not submission %}
+  <div class="card p-3 mb-4">
+    <label class="form-label fw-semibold mb-1">Updating an existing published scheme? (optional)</label>
+    <select name="existing_scheme" class="form-select" id="existing-scheme-select">
+      <option value="">No &mdash; this is a new scheme</option>
+      {% for s in schemes %}
+        <option value="{{ s.pk }}" {% if existing_scheme and existing_scheme.pk == s.pk %}selected{% endif %}>{{ s.title }}</option>
+      {% endfor %}
+    </select>
+    <div class="form-text">Select a scheme to prefill its current details and submit an update proposal.</div>
+  </div>
+  {% else %}
+    <input type="hidden" name="existing_scheme" value="{% if submission.scheme %}{{ submission.scheme.pk }}{% endif %}">
+    {% if submission.review_remarks %}
+      <div class="alert alert-warning small"><strong>Administrator remarks:</strong> {{ submission.review_remarks }}</div>
+    {% endif %}
+  {% endif %}
+
+  <div class="card mb-4">
+    <div class="card-header fw-semibold">Basic Scheme Details</div>
+    <div class="card-body">
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="col-md-6"><label class="form-label">{{ field.label }}</label>{{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {% include "includes/scheme_editor_rows.html" %}
+
+  <button type="submit" class="btn btn-teal">Submit for Administrator Review</button>
+  <a href="{% url 'officer:submissions' %}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/scheme_editor.js' %}"></script>{% endblock %}

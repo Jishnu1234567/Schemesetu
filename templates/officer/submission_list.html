@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Submissions{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="mb-0">My Scheme Submissions</h3>
+  <a href="{% url 'officer:submission_create' %}" class="btn btn-teal btn-sm">+ New Submission</a>
+</div>
+<div class="mb-3">
+  <a class="btn btn-sm {% if not selected_status %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="{% url 'officer:submissions' %}">All</a>
+  <a class="btn btn-sm {% if selected_status == 'PENDING' %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="?status=PENDING">Pending</a>
+  <a class="btn btn-sm {% if selected_status == 'APPROVED' %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="?status=APPROVED">Approved</a>
+  <a class="btn btn-sm {% if selected_status == 'REJECTED' %}btn-teal{% else %}btn-outline-secondary{% endif %}" href="?status=REJECTED">Rejected</a>
+</div>
+{% if submissions %}
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Scheme</th><th>Type</th><th>Status</th><th>Remarks</th><th>Updated</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for s in submissions %}
+    <tr>
+      <td><a href="{% url 'officer:submission_detail' s.pk %}">{{ s.proposed_data.title }}</a></td>
+      <td class="small">{{ s.get_change_type_display }}</td>
+      <td><span class="badge {% if s.status == 'APPROVED' %}bg-success{% elif s.status == 'REJECTED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ s.get_status_display }}</span></td>
+      <td class="small text-muted">{{ s.review_remarks|truncatewords:15|default:"—" }}</td>
+      <td class="small text-muted">{{ s.updated_at|date:"d M Y H:i" }}</td>
+      <td class="small">
+        <a href="{% url 'officer:submission_detail' s.pk %}">View</a>
+        {% if s.status != 'APPROVED' %} &middot; <a href="{% url 'officer:submission_revise' s.pk %}">Edit / Resubmit</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% else %}<div class="alert alert-info">No submissions found.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Activity Log{% endblock %}
+{% block content %}
+<h3 class="mb-3">System Activity Log</h3>
+{% if logs %}
+<div class="table-responsive"><table class="table table-sm align-middle">
+  <thead><tr><th>When</th><th>User</th><th>Action</th><th>Details</th></tr></thead>
+  <tbody>{% for log in logs %}
+    <tr><td class="small text-muted text-nowrap">{{ log.created_at|date:"d M Y H:i" }}</td>
+      <td>{{ log.actor|default:"System" }}</td><td>{{ log.action }}</td>
+      <td class="small text-muted">{{ log.detail|default:"—" }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% else %}<div class="alert alert-info">No activity recorded yet.</div>{% endif %}
+{% endblock %}
